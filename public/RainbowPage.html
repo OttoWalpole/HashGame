@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Hash Validator</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: #0f1724;
+            --muted: #9aa4b2;
+            --accent: #00d1b2;
+            --accent-dark: #00a88f;
+            --glass: rgba(255, 255, 255, 0.03);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --text-soft: #6b7b98;
+            --link: #28cfa5;
+            --border-light: rgba(255, 255, 255, 0.05);
+            --text-secondary: #a3b1cc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #071122 0%, #0b1220 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #e6eef6;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(120deg, #fff, #a5f3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .son-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .two-card {
+            display: grid;
+            grid-template-rows: auto auto;      /* two rows */
+            grid-template-columns: 1fr 1fr;     /* baise two columns */
+            gap: 10px;
+        }
+
+        /* The elements in the first and last rows span two columns. */
+        .two-card > :last-child {
+            grid-column: 1 / -1;  /* Starting from the first column and ending at the last column. */
+        }
+
+        .card-header {
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .game-info-grid {
+            display: grid;
+            /*grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));*/
+            gap: 16px;
+            align-items: end;
+            background-color: #0d1726;
+            padding: 8px 0;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .addTem {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .info-item label {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .info-item > div {
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+            /*white-space: nowrap;*/
+        }
+
+        /* child label */
+        .info-item label:nth-child(2) {
+            color: #ffd09d;
+        }
+
+        /* child label */
+        .info-item a {
+            color: #28cfa5;
+            text-decoration: none;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .info-item2 {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .info-item2 label {
+            font-size: 14px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .info-item2 > div {
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+            /*white-space: nowrap;*/
+        }
+
+        .info-value {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #C8D8F8;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .info-value input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            outline: none;
+            color: #C8D8F8;
+            font-size: 16px;
+        }
+
+        .info-value span {
+            color: #C8D8F8;
+        }
+
+        .result-info-card-item {
+            margin-bottom: 16px;
+        }
+
+        .result-two-column {
+            display: grid;
+            grid-auto-columns: auto auto;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .result-two-column > :first-child {
+            grid-column: 1 / -1;
+        }
+
+
+        .result-info-card-item .title {
+            font-size: 16px;
+            line-height: 32px;
+            display: inline-block;
+            margin-bottom: 4px;
+            color: var(--muted);
+        }
+        .result-color {
+            display: grid;
+            align-items: center;
+            grid-template-columns: 1fr;
+        }
+
+        .round-hash-item {
+            display: grid;
+            align-items: center;
+            grid-template-columns: 1fr;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 12px;
+            word-break: break-word;
+            gap: 12px;
+        }
+
+        .round-hash-item .round-hash-item-son {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .round-hash-item .hash-str {
+            font-family: monospace;
+            font-size: 16px;
+            color: #C8D8F8;
+        }
+
+        .round-hash-item-son span:first-child {
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .round-hash-item-son span:nth-child(2) {
+            margin-right: auto;
+        }
+
+        .round-hash-item .hash-number {
+            color: #35DDDD;
+            font-weight: 600;
+            /*white-space: nowrap;*/
+        }
+
+        .empty-rounds {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px 20px;
+            font-size: 14px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .el-tooltip {
+            display: inline-block;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* 提示层 - 向上弹出 */
+        .el-tooltip .el-tooltip__popper {
+            position: absolute;
+            bottom: calc(100% + 8px);   /* 位于元素上方，间距8px */
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.3s;
+            background-color: #303133;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 12px;
+            line-height: 1.4;
+            padding: 8px 12px;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+            text-align: center;
+        }
+
+        /* 向下的小箭头 */
+        .el-tooltip .el-tooltip__popper::after {
+            content: '';
+            position: absolute;
+            top: 100%;              /* 箭头位于提示层底部外侧 */
+            left: 50%;
+            margin-left: -5px;
+            width: 0;
+            height: 0;
+            border-width: 5px 5px 0 5px;
+            border-style: solid;
+            border-color: #303133 transparent transparent transparent;
+        }
+
+        /* 悬停显示 */
+        .el-tooltip:hover .el-tooltip__popper {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        details {
+            border: 1px solid #e3ff6a;
+            border-radius: 8px;
+            padding: 0.5em 0.5em 0;
+        }
+
+        summary {
+            font-weight: bold;
+            margin: -0.5em -0.5em 0;
+            padding: 0.5em;
+        }
+
+        details[open] {
+            padding: 0.5em;
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid #e3ff6a;
+            margin-bottom: 0.5em;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 0 0 8px 0;
+        }
+
+        button {
+            background: #50fa7b;
+            border: none;
+            color: #1e1e2f;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .clear-btn {
+            background: #ff5555;
+            color: white;
+        }
+
+        .rest-btn {
+            background: #0e73ef;
+            color: white;
+        }
+
+        .div-code-textarea {
+            display: grid;
+            margin: 0 0 8px 0;
+        }
+
+        .code-textarea {
+            background: #1e1f29;
+            color: #f8f8f2;
+            border: 1px solid #44475a;
+            border-radius: 12px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 16px;
+            resize: none;
+            outline: none;
+            height: 300px;
+        }
+
+        .output-area {
+            background: #0f0f16;
+            border-radius: 12px;
+            padding: 12px 16px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 13px;
+            border: 1px solid #44475a;
+            margin: 0 0 8px 0;
+        }
+
+        .output-title {
+            color: #bd93f9;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 16px;
+            align-items: baseline;
+        }
+
+        .output-content {
+            color: #e9e9f4;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(255, 255, 255, 90%);
+            color: #000000;
+            padding: 20px 40px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .dropdown {
+            position: fixed;
+            top: 32px;
+            right: 24px;
+        }
+
+        .dropdown-btn {
+            background: #2f2f4e;
+            border: none;
+            color: #ffffff;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 100px;
+            background: #2f2f4e;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            padding: 6px 0;
+            list-style: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            z-index: 1000;
+        }
+
+        .dropdown.open .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dropdown-menu li {
+            padding: 8px 18px;
+            font-size: 14px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        #boxSortDiv,
+        #colorSortDiv {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 10px);
+            max-width: 100%;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 16px;
+            }
+
+            .game-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .round-hash-item {
+                align-items: center;
+                gap: 8px;
+            }
+
+            .round-hash-item .hash-str {
+                font-size: 16px;
+                color: #C8D8F8;
+            }
+
+            .round-hash-item-son span:first-child {
+                font-size: 12px;
+            }
+
+            .round-hash-item-son span:nth-child(2) {
+                margin-right: auto;
+            }
+            .round-hash-item span {
+                white-space: normal;
+            }
+
+            .round-hash-item .hash-number {
+                color: #35DDDD;
+                font-weight: 600;
+                /*white-space: nowrap;*/
+            }
+
+            .two-card {
+                display: block;
+            }
+
+            .toolbar {
+                flex-wrap: wrap;
+            }
+
+            .dropdown {
+                position: fixed;
+                top: 0;
+                right: 0;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+    </style>
+    <script>
+        const translations = {
+            zh_cn: {
+                str_title: "Hash 驗證器",
+                str_language: "語言",
+                str_runBtn: "&#9654; 運行",
+                str_clearBtn: "🗑 清除",
+                str_restBtn: "&#8635; 重置",
+                str_showBtn: "▼ 展開",
+                str_hideBtn: "▲ 收起",
+                str_copyBtn: "複製代碼",
+                str_codeEd: "JS代碼在線編輯",
+                str_codeEdInp: "編輯JS代碼",
+                str_clearLogInp: "📋 日誌輸出",
+                str_clearLog2Inp: "✨ 點擊 \"運行\" 查看結果。",
+                str_round: "當前回合",
+                str_H_1: "前一個BlockHash（H-1）",
+                str_H0: "當前BlockHash（H0）",
+                str_H1: "下一個BlockHash（H1）",
+                str_H2: "下一個BlockHash（H2）",
+                str_H3: "下一個BlockHash（H3）",
+                str_slot: "Slot",
+                str_viewSolana: "在Solana中查看 →",
+                str_remark: "以下數據根據\"JS代碼在線編輯\"執行後得到的結果",
+                str_remark1: "當前回合計算出的哈希值",
+                str_round1: "前一個回合",
+                str_colorSort: "顏色排序",
+                str_boxSort: "箱子排序",
+                str_cfgNum: "配寘數量",
+                str_sort: "排序 ",
+                str_sort2: "當前顏色排序",
+                str_sort3: "當前回合的顏色序號",
+                str_sort4: "當前顏色排序對應的類型是 ",
+                str_sort5: "當前回合的箱子序號",
+                str_sort6: "當前箱子排序對應的類型是 ",
+                str_errorStr1: "當前環境不支持 SHA-256 函數",
+                str_errorStr2: "JavaScript代碼執行异常，請先解决錯誤或重置代碼",
+                str_content1: "點擊\"運行\"按鈕，開始校驗",
+            },
+            en: {
+                str_title: "Hash Validator",
+                str_language: "language",
+                str_runBtn: "&#9654; Run",
+                str_clearBtn: "🗑 Clear",
+                str_restBtn: "&#8635; Rest",
+                str_showBtn: "▼ Show",
+                str_hideBtn: "▲ hide",
+                str_copyBtn: "Copy Code",
+                str_codeEd: "Online JS Code Editor",
+                str_codeEdInp: "Write your JavaScript code here...",
+                str_clearLogInp: "📋 Logs Print",
+                str_clearLog2Inp: "✨ Click \"Run\" to view the result.",
+                str_round: "Current Round",
+                str_H_1: "Previous BlockHash（H-1）",
+                str_H0: "Current BlockHash（H0）",
+                str_H1: "Next BlockHash（H1）",
+                str_H2: "Next BlockHash（H2）",
+                str_H3: "Next BlockHash（H3）",
+                str_slot: "Slot",
+                str_viewSolana: "View on Solana →",
+                str_remark: "The following values are the results obtained after running the code through the \"Online JS Code Editor.\"",
+                str_remark1:"The hash value calculated in the current round",
+                str_round1:"Previous Round",
+                str_colorSort:"Color Sort",
+                str_boxSort:"Box Sort",
+                str_cfgNum:"Config Number",
+                str_sort: "Sort ",
+                str_sort2: "Current Round Color Sort",
+                str_sort3: "Color number of the current round",
+                str_sort4: "The type corresponding to the current color sort is ",
+                str_sort5: "Box number of the current round",
+                str_sort6: "The type corresponding to the current box sort is ",
+                str_errorStr1: "The current environment does not support SHA-256 function computation",
+                str_errorStr2: "A JavaScript execution error occurred. Please resolve the error or reset the code",
+                str_content1: "Click the \"Run\" button to start verification.",
+            }
+        };
+
+        let currentLang = "en";
+
+        function getLangFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("language");
+        }
+
+        function updateURLLang(language) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("language", language);
+            window.history.pushState({}, '', url);
+        }
+
+        function initLanguage() {
+            let language = getLangFromURL() || "en";
+            if (!translations[language]) {
+                language = "en";
+            }
+            currentLang = language;
+            document.documentElement.setAttribute("language", currentLang);
+            updateURLLang(currentLang);
+        }
+
+        function applyTranslations() {
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (translations[currentLang] && translations[currentLang][key] !== undefined) {
+                    // input placeholder
+                    if (el.placeholder !== undefined && el.getAttribute("data-i18n-placeholder") === "true") {
+                        el.placeholder = translations[currentLang][key];
+                    } else {
+                        el.innerHTML = translations[currentLang][key];
+                    }
+                }
+            });
+        }
+
+        function getTranslationsText(key) {
+            return translations[currentLang][key];
+        }
+    </script>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div class="dropdown" id="dropdown">
+    <button class="dropdown-btn" id="dropdownBtn">
+        <span data-i18n="str_language">language</span>
+    </button>
+    <ul class="dropdown-menu">
+        <li data-value="en">English</li>
+        <li data-value="zh_cn">中文繁体</li>
+    </ul>
+</div>
+<div class="container">
+    <div class="header">
+        <h1 data-i18n="str_title">Hash Validator</h1>
+    </div>
+
+    <div class="card">
+        <div class="toolbar">
+            <button id="runBtn" data-i18n="str_runBtn">&#9654; Run</button>
+            <button id="clearOutputBtn" class="clear-btn" data-i18n="str_clearBtn">🗑 Clear</button>
+            <button id="restCodeBtn" class="rest-btn" data-i18n="str_restBtn">&#8635; Rest</button>
+            <button id="showCodeEditorBtn" class="rest-btn" data-i18n="str_showBtn">▼ Show</button>
+            <button id="copyCodeBtn" class="rest-btn" data-i18n="str_copyBtn">Copy Code</button>
+        </div>
+        <details id="codePanel">
+            <summary data-i18n="str_codeEd">Online JS Code Editor</summary>
+            <div class="div-code-textarea">
+                <textarea id="codeEditor" class="code-textarea" data-i18n="str_codeEdInp" placeholder="Write your JavaScript code here...">
+                </textarea>
+            </div>
+            <div class="output-area">
+                <div class="output-title">
+                    <span data-i18n="str_clearLogInp">📋 Logs Print</span>
+                </div>
+                <div id="outputContent" class="output-content" data-i18n="str_clearLog2Inp">✨ Click "Run" to view the result.</div>
+            </div>
+        </details>
+    </div>
+
+    <div class="card two-card">
+        <div class="son-card">
+            <div class="game-info-grid">
+                <h4 data-i18n="str_round">Current Round</h4>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H_1">Previous BlockHash（H-1）</label>
+                    <label id="currSlot_1Lab" data-value=""></label>
+                    <a id="currSlot_1Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="currHashH_1Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H0">Current BlockHash（H0）</label>
+                    <label id="currSlotLab" data-value=""></label>
+                    <a id="currSlotLink" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="currHashH0Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H1">Next BlockHash（H1）</label>
+                    <label id="currSlot1Lab" data-value=""></label>
+                    <a id="currSlot1Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="currHashH1Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H2">Next BlockHash（H2）</label>
+                    <label id="currSlot2Lab" data-value=""></label>
+                    <a id="currSlot2Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="currHashH2Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H3">Next BlockHash（H3）</label>
+                    <label id="currSlot3Lab" data-value=""></label>
+                    <a id="currSlot3Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="currHashH3Inp" value="">
+                </div>
+            </div>
+            <div class="card-header">
+                <h5 data-i18n="str_remark">The following values are the results obtained after running the code through the "Online JS Code Editor."</h5>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item2">
+                    <h4 data-i18n="str_remark1">The hash value calculated in the current round</h4>
+                    <div class="info-value">
+                        <input id="currHashInp" readonly value="">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="son-card" id="lastRoundDiv">
+            <div class="game-info-grid">
+                <h4 data-i18n="str_round1">Previous Round</h4>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H_1">Previous BlockHash（H-1）</label>
+                    <label id="lastSlot_1Lab" data-value=""></label>
+                    <a id="lastSlot_1Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="lastHashH_1Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H0">Current BlockHash（H0）</label>
+                    <label id="lastSlotLab" data-value=""></label>
+                    <a id="lastSlotLink" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="lastHashH0Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H1">Next BlockHash（H1）</label>
+                    <label id="lastSlot1Lab" data-value=""></label>
+                    <a id="lastSlot1Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="lastHashH1Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H2">Next BlockHash（H2）</label>
+                    <label id="lastSlot2Lab" data-value=""></label>
+                    <a id="lastSlot2Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="lastHashH2Inp" value="">
+                </div>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item">
+                    <label data-i18n="str_H3">Next BlockHash（H3）</label>
+                    <label id="lastSlot3Lab" data-value=""></label>
+                    <a id="lastSlot3Link" href="" data-i18n="str_viewSolana">View on Solana →</a>
+                </div>
+                <div class="info-value">
+                    <input id="lastHashH3Inp" value="">
+                </div>
+            </div>
+            <div class="card-header">
+                <h5 data-i18n="str_remark">The following values are the results obtained after running the code through the "Online JS Code Editor."</h5>
+            </div>
+            <div class="game-info-grid">
+                <div class="info-item2">
+                    <h4 data-i18n="str_remark1">The hash value calculated in the previous round.</h4>
+                    <div class="info-value">
+                        <input id="lastHashInp" readonly value="">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="son-card">
+            <div class="game-info-grid addTem">
+                <div class="info-item2">
+                    <label data-i18n="str_colorSort">Color Sort</label>
+                    <div class="info-value">
+                        <input id="colorSortInp" value="">
+                    </div>
+                    <div id="colorSortDiv">
+                    </div>
+                </div>
+                <div class="info-item2">
+                    <label data-i18n="str_boxSort">Box Sort</label>
+                    <div class="info-value">
+                        <input id="boxSortInp" value="">
+                    </div>
+                    <div id="boxSortDiv">
+                    </div>
+                </div>
+                <div class="info-item2">
+                    <label data-i18n="str_cfgNum">Config Number</label>
+                    <div class="info-value">
+                        <input id="cfgNumInp" type="number" min="1" max="2" value="">
+                    </div>
+                </div>
+            </div>
+            <div class="card-header">
+                <h5 data-i18n="str_remark">The following values are the results obtained after running the code through the "Online JS Code Editor."</h5>
+            </div>
+            <div class="result-info-card-item result-two-column" id="resultRound">
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+    //data get set-------------------------------------------------------------------------------------------
+    let data = {
+        isHasLast: true,
+        //H-1
+        lastH_1: null,
+        //H0
+        lastH0: null,
+        //H1
+        lastH1: null,
+        //H2
+        lastH2: null,
+        //H3
+        lastH3: null,
+        //hash
+        lastHash: "",
+        //slot-1
+        lastSlot_1: null,
+        //slot0
+        lastSlot0: null,
+        //slot1
+        lastSlot1: null,
+        //slot2
+        lastSlot2: null,
+        //slot3
+        lastSlot3: null,
+
+        //H-1
+        currH_1: null,
+        //H0
+        currH0: null,
+        //H1
+        currH1: null,
+        //H2
+        currH2: null,
+        //H3
+        currH3: null,
+        //hash
+        currHash: "",
+        //slot-1
+        currSlot_1: null,
+        //slot0
+        currSlot0: null,
+        //slot1
+        currSlot1: null,
+        //slot2
+        currSlot2: null,
+        //slot3
+        currSlot3: null,
+
+        //color order
+        oriColorStr: null,
+        //config num
+        cfgNum: 0,
+        //box order
+        boxStr: null,
+        //log
+        logs: "",
+    };
+
+    if (typeof window.Proxy !== 'undefined' && window.Proxy !== null) {
+        console.log('✅ Support Proxy');
+        // use Proxy
+        data = new Proxy(data, {
+            get(target, prop) {
+                // console.log(`read ${prop}:`, target[prop]);
+                return target[prop];
+            },
+            set(target, prop, newVal) {
+                // console.log(target, prop, newVal)
+                target[prop] = newVal;
+                updateView();
+                return true;
+            }
+        });
+    } else {
+        console.log('❌ Not Support Proxy');
+        // use Object.defineProperty
+        //Uses Object.defineProperty to intercept every object, offering excellent compatibility---------------------------------
+        let _lastHash = data.lastHash;  // private variable
+        Object.defineProperty(data, 'lastHash', {
+            get: function () {
+                return _lastHash;
+            },
+            set: function (newVal) {
+                if (_lastHash !== newVal) {
+                    _lastHash = newVal;
+                    updateView();
+                }
+            }
+        });
+        //Not processed at this time; please complete the remaining attributes yourself.
+    }
+
+    //data get set-------------------------------------------------------------------------------------------
+
+
+    let defaultCode = "";
+    //Did the code run successfully?
+    let isCodePass = false;
+    // get DOM element
+    const runBtn = document.getElementById('runBtn');
+    const clearOutputBtn = document.getElementById('clearOutputBtn');
+    const restCodeBtn = document.getElementById('restCodeBtn');
+    const showCodeEditorBtn = document.getElementById('showCodeEditorBtn');
+    const codeEditor = document.getElementById('codeEditor');
+    const outputContentDiv = document.getElementById('outputContent');
+    const codePanel = document.getElementById("codePanel");
+
+    const lastRoundDiv = document.getElementById("lastRoundDiv");
+    const colorSortDiv = document.getElementById("colorSortDiv");
+    const boxSortDiv = document.getElementById("boxSortDiv");
+
+    const colorSortInp = document.getElementById("colorSortInp");
+    const boxSortInp = document.getElementById("boxSortInp");
+    const cfgNumInp = document.getElementById("cfgNumInp");
+    const currHashH_1Inp = document.getElementById("currHashH_1Inp");
+    const currHashH0Inp = document.getElementById("currHashH0Inp");
+    const currHashH1Inp = document.getElementById("currHashH1Inp");
+    const currHashH2Inp = document.getElementById("currHashH2Inp");
+    const currHashH3Inp = document.getElementById("currHashH3Inp");
+    const currHashInp = document.getElementById("currHashInp");
+    const lastHashH_1Inp = document.getElementById("lastHashH_1Inp");
+    const lastHashH0Inp = document.getElementById("lastHashH0Inp");
+    const lastHashH1Inp = document.getElementById("lastHashH1Inp");
+    const lastHashH2Inp = document.getElementById("lastHashH2Inp");
+    const lastHashH3Inp = document.getElementById("lastHashH3Inp");
+    const lastHashInp = document.getElementById("lastHashInp");
+    const dropdown = document.getElementById("dropdown");
+    const dropdownBtn = document.getElementById('dropdownBtn');
+
+    const currSlot_1Lab = document.getElementById('currSlot_1Lab');
+    const currSlot_1Link = document.getElementById('currSlot_1Link');
+    const currSlotLab = document.getElementById('currSlotLab');
+    const currSlotLink = document.getElementById('currSlotLink');
+    const currSlot1Lab = document.getElementById('currSlot1Lab');
+    const currSlot1Link = document.getElementById('currSlot1Link');
+    const currSlot2Lab = document.getElementById('currSlot2Lab');
+    const currSlot2Link = document.getElementById('currSlot2Link');
+    const currSlot3Lab = document.getElementById('currSlot3Lab');
+    const currSlot3Link = document.getElementById('currSlot3Link');
+    const lastSlot_1Lab = document.getElementById('lastSlot_1Lab');
+    const lastSlot_1Link = document.getElementById('lastSlot_1Link');
+    const lastSlotLab = document.getElementById('lastSlotLab');
+    const lastSlotLink = document.getElementById('lastSlotLink');
+    const lastSlot1Lab = document.getElementById('lastSlot1Lab');
+    const lastSlot1Link = document.getElementById('lastSlot1Link');
+    const lastSlot2Lab = document.getElementById('lastSlot2Lab');
+    const lastSlot2Link = document.getElementById('lastSlot2Link');
+    const lastSlot3Lab = document.getElementById('lastSlot3Lab');
+    const lastSlot3Link = document.getElementById('lastSlot3Link');
+
+    // bind event
+    runBtn.addEventListener('click', onRunClick);
+    clearOutputBtn.addEventListener('click', clearOutput);
+    restCodeBtn.addEventListener('click', restCode);
+    showCodeEditorBtn.addEventListener('click', showCodeEditor);
+    codePanel.addEventListener('toggle', setBtnText);
+    copyCodeBtn.addEventListener("click", onClickCopyCode);
+
+    colorSortInp.addEventListener('input', function () {
+        data.oriColorStr = colorSortInp.value.trim();
+    });
+    boxSortInp.addEventListener('input', function () {
+        data.boxStr = boxSortInp.value.trim();
+    });
+    cfgNumInp.addEventListener('input', function () {
+        data.cfgNum = parseInt(cfgNumInp.value.trim());
+    });
+    currHashH_1Inp.addEventListener('input', function () {
+        data.currH_1 = currHashH_1Inp.value.trim();
+        judgeLast();
+    });
+    currHashH0Inp.addEventListener('input', function () {
+        data.currH0 = currHashH0Inp.value.trim();
+        judgeLast();
+    });
+    currHashH1Inp.addEventListener('input', function () {
+        data.currH1 = currHashH1Inp.value.trim();
+        judgeLast();
+    });
+    currHashH2Inp.addEventListener('input', function () {
+        data.currH2 = currHashH2Inp.value.trim();
+        judgeLast();
+    });
+    currHashH3Inp.addEventListener('input', function () {
+        data.currH3 = currHashH3Inp.value.trim();
+        judgeLast();
+    });
+    lastHashH_1Inp.addEventListener('input', function () {
+        data.lastH_1 = lastHashH_1Inp.value.trim();
+    });
+    lastHashH0Inp.addEventListener('input', function () {
+        data.lastH0 = lastHashH0Inp.value.trim();
+    });
+    lastHashH1Inp.addEventListener('input', function () {
+        data.lastH1 = lastHashH1Inp.value.trim();
+    });
+    lastHashH2Inp.addEventListener('input', function () {
+        data.lastH2 = lastHashH2Inp.value.trim();
+    });
+    lastHashH3Inp.addEventListener('input', function () {
+        data.lastH3 = lastHashH3Inp.value.trim();
+    });
+
+    dropdownBtn.addEventListener('click', toggleMenu);
+    function toggleMenu(e) {
+        e.stopPropagation();
+        dropdown.classList.toggle('open');
+    }
+
+    function closeMenu() {
+        dropdown.classList.remove('open');
+    }
+
+    //
+    document.addEventListener('click', (e) => {
+        //close setting language
+        if (!dropdown.contains(e.target)) closeMenu();
+    });
+
+    currSlot_1Link.addEventListener('click', gotoSolana.bind(null, currSlot_1Lab));
+    currSlotLink.addEventListener('click', gotoSolana.bind(null, currSlotLab));
+    currSlot1Link.addEventListener('click', gotoSolana.bind(null, currSlot1Lab));
+    currSlot2Link.addEventListener('click', gotoSolana.bind(null, currSlot2Lab));
+    currSlot3Link.addEventListener('click', gotoSolana.bind(null, currSlot3Lab));
+    lastSlot_1Link.addEventListener('click', gotoSolana.bind(null, lastSlot_1Lab));
+    lastSlotLink.addEventListener('click', gotoSolana.bind(null, lastSlotLab));
+    lastSlot1Link.addEventListener('click', gotoSolana.bind(null, lastSlot1Lab));
+    lastSlot2Link.addEventListener('click', gotoSolana.bind(null, lastSlot2Lab));
+    lastSlot3Link.addEventListener('click', gotoSolana.bind(null, lastSlot3Lab));
+
+    function gotoSolana(element, e) {
+        console.log("eee  ", element);
+        let url = "https://solscan.io/block/" + element.getAttribute('data-value');
+        window.open(url, '_blank');
+    }
+
+    document.querySelectorAll('.dropdown-menu li').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const language = item.getAttribute('data-value');
+            closeMenu();
+            switchLanguage(language);
+            window.location.reload();
+        });
+    });
+
+    //toast
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.innerText = msg.toString();
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 1000);
+    }
+
+    function switchLanguage(language) {
+        if (!translations[language]) return;
+        currentLang = language;
+        document.documentElement.setAttribute('language', currentLang);
+        updateURLLang(currentLang);
+        applyTranslations();
+    }
+
+    async function onClickCopyCode() {
+        try {
+            let text = codeEditor.value + "\nExecution Results\n" + data.logs;
+            await navigator.clipboard.writeText(text);
+            showToast("Copy Success");
+        } catch (err) {
+            showToast("Copy Failed");
+            console.error('Unable to copy text: ', err);
+        }
+    }
+
+    function getColor(index) {
+        let color = "#ffffff";
+        switch (index) {
+            case 1:
+                color = "#f8da0f";
+                break;
+            case 2:
+                color = "#d22f2c";
+                break;
+            case 3:
+                color = "#952dc9";
+                break;
+            case 4:
+                color = "#074aea";
+                break;
+            default:
+                break
+        }
+        return color;
+    }
+
+    function updateBoxAndColorSort() {
+        let boxStr = "";
+        let colorStr = "";
+        for (let i = 0; i < data.boxStr.length; i++) {
+            let type = data.boxStr[i];
+            boxStr += `<div class="el-tooltip" style="width: 10px; height: 10px; background-color: ` + getColor(parseInt(type)) + `">
+                <div class="el-tooltip__popper">
+                    ${getTranslationsText('str_sort')} ${i + 1}
+                </div>
+            </div>`;
+        }
+        for (let i = 0; i < data.oriColorStr.length; i++) {
+            let type = data.oriColorStr[i];
+            colorStr += `<div class="el-tooltip" style="width: 10px; height: 10px; background-color: ` + getColor(parseInt(type)) + `">
+                <div class="el-tooltip__popper">
+                     ${getTranslationsText('str_sort')} ${i + 1}
+                </div>
+            </div>`;
+        }
+        colorSortDiv.innerHTML = colorStr;
+        boxSortDiv.innerHTML = boxStr;
+    }
+
+    function updateView() {
+        colorSortInp.value = data.oriColorStr;
+        boxSortInp.value = data.boxStr;
+        cfgNumInp.value = data.cfgNum;
+
+        currHashH_1Inp.value = data.currH_1;
+        currHashH0Inp.value = data.currH0;
+        currHashH1Inp.value = data.currH1;
+        currHashH2Inp.value = data.currH2;
+        currHashH3Inp.value = data.currH3;
+        currHashInp.value = data.currHash;
+        currSlot_1Lab.setAttribute("data-value", data.currSlot_1);
+        currSlot_1Lab.innerText = getTranslationsText('str_slot') + " " + data.currSlot_1;
+        currSlotLab.setAttribute("data-value", data.currSlot0);
+        currSlotLab.innerText = getTranslationsText('str_slot') + " " + data.currSlot0;
+        currSlot1Lab.setAttribute("data-value", data.currSlot1);
+        currSlot1Lab.innerText = getTranslationsText('str_slot') + " " + data.currSlot1;
+        currSlot2Lab.setAttribute("data-value", data.currSlot2);
+        currSlot2Lab.innerText = getTranslationsText('str_slot') + " " + data.currSlot2;
+        currSlot3Lab.setAttribute("data-value", data.currSlot3);
+        currSlot3Lab.innerText = getTranslationsText('str_slot') + " " + data.currSlot3;
+
+        lastHashH_1Inp.value = data.lastH_1;
+        lastHashH0Inp.value = data.lastH0;
+        lastHashH1Inp.value = data.lastH1;
+        lastHashH2Inp.value = data.lastH2;
+        lastHashH3Inp.value = data.lastH3;
+        lastHashH3Inp.value = data.lastH3;
+        lastHashInp.value = data.lastHash;
+        lastSlot_1Lab.setAttribute("data-value", data.lastSlot_1);
+        lastSlot_1Lab.innerText = getTranslationsText('str_slot') + " " + data.lastSlot_1;
+        lastSlotLab.setAttribute("data-value", data.lastSlot0);
+        lastSlotLab.innerText = getTranslationsText('str_slot') + " " + data.lastSlot0;
+        lastSlot1Lab.setAttribute("data-value", data.lastSlot1);
+        lastSlot1Lab.innerText = getTranslationsText('str_slot') + " " + data.lastSlot1;
+        lastSlot2Lab.setAttribute("data-value", data.lastSlot2);
+        lastSlot2Lab.innerText = getTranslationsText('str_slot') + " " + data.lastSlot2;
+        lastSlot3Lab.setAttribute("data-value", data.lastSlot3);
+        lastSlot3Lab.innerText = getTranslationsText('str_slot') + " " + data.lastSlot3;
+
+    }
+
+    function judgeLast() {
+        if (data.lastH_1 == null && data.lastH0 == null && data.lastH1 == null && data.lastH2 == null && data.lastH3 == null) {
+            data.isHasLast = false;
+        } else {
+            data.isHasLast = true;
+        }
+    }
+
+    async function initPage() {
+        initLanguage();
+        applyTranslations();
+        let isSupport = showCryptoStatus();
+        if (!isSupport) {
+            alert(`${getTranslationsText('str_errorStr1')}`);
+            return;
+        }
+
+        let params = getUrlParams();
+        data.lastH_1 = params.lastH_1;
+        data.lastH0 = params.lastH0;
+        data.lastH1 = params.lastH1;
+        data.lastH2 = params.lastH2;
+        data.lastH3 = params.lastH3;
+        data.lastSlot_1 = params.lastSlot_1;
+        data.lastSlot0 = params.lastSlot0;
+        data.lastSlot1 = params.lastSlot1;
+        data.lastSlot2 = params.lastSlot2;
+        data.lastSlot3 = params.lastSlot3;
+
+        data.currH_1 = params.currH_1;
+        data.currH0 = params.currH0;
+        data.currH1 = params.currH1;
+        data.currH2 = params.currH2;
+        data.currH3 = params.currH3;
+        data.currSlot_1 = params.currSlot_1;
+        data.currSlot0 = params.currSlot0;
+        data.currSlot1 = params.currSlot1;
+        data.currSlot2 = params.currSlot2;
+        data.currSlot3 = params.currSlot3;
+
+        data.oriColorStr = params.oriColorStr;
+        data.cfgNum = params.cfgNum;
+        data.boxStr = params.boxStr;
+        updateBoxAndColorSort();
+        judgeLast();
+        if (!data.isHasLast) {
+            lastRoundDiv.style.display = "none";
+            const card = document.querySelector('.two-card');
+            if (card) {
+                card.style.display = 'grid';
+                card.style.gridTemplateRows = 'auto auto';
+                card.style.gridTemplateColumns = '1fr';
+                card.style.gap = '10px';
+            }
+        } else {
+            lastRoundDiv.style.display = "";
+        }
+        restCode();
+
+        // resultObj = Result();
+        let resultObj = await anonymous_fun.run(defaultCode);
+        if (!isCodePass) {
+            alert(`${getTranslationsText('str_errorStr2')}`);
+            return;
+        }
+        setUserRoundInfo(resultObj);
+    }
+
+    function getUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        const result = {};
+        result.lastH_1 = params.get("lastH-1");
+        result.lastH0 = params.get("lastH0");
+        result.lastH1 = params.get("lastH1");
+        result.lastH2 = params.get("lastH2");
+        result.lastH3 = params.get("lastH3");
+        result.lastSlot_1 = params.get("ls-1");
+        result.lastSlot0 = params.get("ls0");
+        result.lastSlot1 = params.get("ls1");
+        result.lastSlot2 = params.get("ls2");
+        result.lastSlot3 = params.get("ls3");
+
+        result.currH_1 = params.get("currH-1");
+        result.currH0 = params.get("currH0");
+        result.currH1 = params.get("currH1");
+        result.currH2 = params.get("currH2");
+        result.currH3 = params.get("currH3");
+        result.currSlot_1 = params.get("cs-1");
+        result.currSlot0 = params.get("cs0");
+        result.currSlot1 = params.get("cs1");
+        result.currSlot2 = params.get("cs2");
+        result.currSlot3 = params.get("cs3");
+
+        result.oriColorStr = params.get("oriColorStr");
+        result.cfgNum = params.get("cfgNum");
+        result.boxStr = params.get("boxStr");
+        return result;
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+
+    /**
+     * Set Block Information and Code
+     * Required Parameters
+     * lastHash preHash
+     * currentHash currHash
+     * oriColorStr next hash1
+     * oriColorStr next hash2
+     * cfgNum next hash3
+     * boxStr user wallet
+     */
+    function setCode() {
+        defaultCode =
+`/**
+ * A JavaScript Implementation of the Java Random Class
+ * A random number generation algorithm fully compatible with Java.
+ */
+class JavaRandom {
+    constructor(seed) {
+        this.multiplier = 0x5DEECE66Dn;
+        this.addend = 0xBn;
+        this.mask = (1n << 48n) - 1n;
+        this.seed = (BigInt(seed) ^ this.multiplier) & this.mask;
+    }
+
+    next(bits) {
+        this.seed = (this.seed * this.multiplier + this.addend) & this.mask;
+        return Number(this.seed >> (48n - BigInt(bits)));
+    }
+
+    nextInt(bound) {
+        if (bound <= 0) {
+            throw new Error("bound must be positive");
+        }
+        // bound is a power of 2
+        if ((bound & (bound - 1)) === 0) {
+            return Math.floor((bound * this.next(31)) / 2147483648);
+            // 2147483648 = 2^31
+        }
+        let bits;
+        let val;
+
+        do {
+            bits = this.next(31);
+            val = bits % bound;
+        } while (bits - val + (bound - 1) < 0);
+
+        return val;
+    }
+}
+
+//Calculate the hash of the current string.
+async function computeBaseHash(str) {
+    //1.Convert to a UTF-8 encoded byte sequence.
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(str);
+    //2.Byte Array
+    let bytesArr = await computeSha256(bytes);
+    //3.Concatenate hexadecimal strings
+    let hexString = bytesToHex(bytesArr);
+    console.log("Converted hexadecimal string: ",hexString);
+    return hexString;
+}
+
+//Calculate the SHA-256 value of a byte array.
+async function computeSha256(data) {
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return new Uint8Array(hashBuffer);
+}
+
+//Convert a byte array to a hexadecimal string.
+function bytesToHex(bytes) {
+    return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+//Hex to Byte Array
+function hexToBytes(hex) {
+    if (hex.length % 2 === 1) {
+        hex = "0" + hex;
+    }
+    // if (hex.length % 2 !== 0) throw new Error('Invalid hex string');
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < hex.length; i += 2) {
+        bytes[i / 2] = parseInt(hex.substring(i, i + 2), 16);
+    }
+    return bytes;
+}
+
+//Normalization Function
+function normalizeHash(sha256Bytes, exponent) {
+    try {
+        // Converts a byte array into a positive integer (corresponding to Java's new BigInteger(1, sha256Bytes)).
+        const hashValue = BigInt(
+            "0x" +
+            Array.from(sha256Bytes)
+                .map((b) => (b & 0xff).toString(16).padStart(2, "0"))
+                .join("")
+        );
+
+        const maxValue = BigInt(2) ** BigInt(exponent);
+
+        //Convert to floating-point numbers for division (BigInt does not support direct division into decimals; it must first be converted to a Number).
+        const normalizedValue = Number(hashValue) / Number(maxValue);
+
+        return normalizedValue;
+    } catch (e) {
+        throw new Error("NormalizeHash Fail: " + e.message);
+    }
+}
+
+//get config
+function getConfigIndex(lastHash, cfgValue) {
+    let firstHalf = lastHash.substring(0, 1);
+    //Retrieve the first character of the string, interpret it as a hexadecimal value, and convert it to its decimal equivalent.
+    let firstNumber = parseInt(firstHalf, 16);
+    return parseInt(firstNumber % cfgValue);
+}
+
+//Sort strings
+function orderListBySeed(colorStr, seed) {
+    let list = [];
+    for (let i = 0; i < colorStr.length; i++) {
+        list.push(colorStr[i]);
+    }
+    // seed
+    let random1 = new JavaRandom(seed);
+    // Fisher-Yates Shuffle
+    for (let i = 0; i < list.length; i++) {
+        let j = i + random1.nextInt(list.length - i);
+        // console.log("Swap positions ", i, j);
+        // let ii = list[i];
+        // list[i] = list[j];
+        // list[j] = ii;
+        // Swapping Elements (Consistent with the notation above)
+        [list[i], list[j]] = [list[j], list[i]];
+    }
+    // Reassemble the string
+    let result = "";
+    for (let c of list) {
+        result += c;
+    }
+    return result.toString();
+}
+
+//Obtain the corresponding index
+function getIndexByHashStr(str) {
+    let bytes = hexToBytes(str);
+    let seed = normalizeHash(bytes, 84);
+    let index = parseInt(seed * 24);
+    return index;
+}
+
+class Result {
+    lastHash = null;
+    currHash = null;
+    colorSortStr = null;
+    boxIndex = 0;
+    colorIndex = 0;
+}
+
+async function main() {
+    let result = new Result();
+
+    // Primitive Color Blocks
+    let originColorStr = "${data.oriColorStr}";
+    let enableConfigGroupSize = ${data.cfgNum};
+
+    let lastHashValue = "";
+
+    let currentStr = "${data.currH_1}" + "${data.currH0}" + "${data.currH1}" + "${data.currH2}" + "${data.currH3}";
+    let hashValue = await computeBaseHash(currentStr);
+    result.currHash = hashValue;
+    lastHashValue = hashValue;
+
+    console.log("data.isHasLast", ${data.isHasLast});
+    if (${data.isHasLast}) {
+        let lastStr = "${data.lastH_1}" + "${data.lastH0}" + "${data.lastH1}" + "${data.lastH2}" + "${data.lastH3}";
+        lastHashValue = await computeBaseHash(lastStr);
+        result.lastHash = lastHashValue;
+    }
+
+
+    let boxStr = "${data.boxStr}";
+
+    let index = getConfigIndex(lastHashValue, enableConfigGroupSize);
+
+    let secondHalf = lastHashValue.substring(1, 22);
+
+    let secondeBytes = hexToBytes(secondHalf);
+    let num1 = normalizeHash(secondeBytes, 84);
+
+    let seed = parseInt(num1 * 100000);
+    let orderColorStr = orderListBySeed(originColorStr, seed);
+    result.colorSortStr = orderColorStr;
+
+    console.log("Original Color Block Arrangement ", originColorStr);
+    console.log("The number of seeds is ", seed);
+    console.log("Final Color Block Arrangement ", orderColorStr);
+
+    let fourHalf = hashValue.substring(43, 64);
+    let boxIndex = getIndexByHashStr(fourHalf);
+    console.log("Box order " + boxIndex);
+    console.log("Box type " + boxStr.charAt(boxIndex));
+    result.boxIndex = boxIndex;
+
+
+    let thirdHalf = hashValue.substring(22, 43);
+    let colorIndex = getIndexByHashStr(thirdHalf);
+    console.log("Color order " + colorIndex);
+    console.log("Color type " + orderColorStr.charAt(colorIndex));
+    result.colorIndex = colorIndex;
+
+    return result;
+}
+
+return await main();
+`;
+    }
+
+    function initEmptyResult() {
+        document.getElementById('resultRound').innerHTML = `
+            <div class="empty-rounds">${getTranslationsText('str_content1')}</div>
+        `;
+    }
+
+    function restCode() {
+        setCode();
+        codeEditor.value = defaultCode;
+        initEmptyResult();
+        data.logs = "";
+    }
+
+    function showCodeEditor() {
+        codePanel.open = !codePanel.open;
+        setBtnText();
+    }
+
+    function setBtnText() {
+        if (codePanel.open) {
+            showCodeEditorBtn.innerText = `${getTranslationsText('str_hideBtn')}`;
+        } else {
+            showCodeEditorBtn.innerText = `${getTranslationsText('str_showBtn')}`;
+        }
+    }
+
+    //Used to store captured logs.
+    let capturedLogs = [];
+
+    //Run Button Click Handler
+    async function onRunClick(e) {
+        data.logs = "";
+        const params = getUrlParams();
+        //
+        let code = "";
+        if (
+            currHashH_1Inp.value !== params.currH_1
+            || currHashH0Inp.value !== params.currH0
+            || currHashH1Inp.value !== params.currH1
+            || currHashH2Inp.value !== params.currH2
+            || currHashH3Inp.value !== params.currH3
+            || lastHashH_1Inp.value !== params.lastH_1
+            || lastHashH0Inp.value !== params.lastH0
+            || lastHashH1Inp.value !== params.lastH1
+            || lastHashH2Inp.value !== params.lastH2
+            || lastHashH3Inp.value !== params.lastH3
+            || lastHashH3Inp.value !== params.lastH3
+            || colorSortInp.value !== params.oriColorStr
+            || cfgNumInp.value !== params.cfgNum
+            || boxSortInp.value !== params.boxStr
+        ) {
+            setCode();
+            code = defaultCode;
+            codeEditor.value = code;
+        } else {
+            code = codeEditor.value;
+        }
+
+
+        let result = await anonymous_fun.run(code);
+        if (!isCodePass) {
+            alert(`${getTranslationsText('str_errorStr2')}`);
+        } else {
+            if (e !== undefined && e.type === 'click') {
+                setUserRoundInfo(result);
+            }
+        }
+    }
+
+    //Update the user's results for each round.
+    function setUserRoundInfo(result) {
+        data.currHash = result.currHash;
+        data.lastHash = result.lastHash;
+
+        let currentSort = "";
+        for (let i = 0; i < result.colorSortStr.length; i++) {
+            let type = result.colorSortStr[i];
+            currentSort += `<div class="el-tooltip" style="width: 10px; height: 10px; background-color: ` + getColor(parseInt(type)) + `">
+                <div class="el-tooltip__popper">
+                    ${getTranslationsText('str_sort')} ${i + 1}
+                </div>
+            </div>`;
+        }
+
+        let boxType = getColor(parseInt(data.boxStr.charAt(result.boxIndex)));
+        let colorType = getColor(parseInt(result.colorSortStr.charAt(result.colorIndex)));
+        let resultHtml = `
+                <div class="info-item2">
+                    <label>${getTranslationsText('str_sort2')}</label>
+                    <div class="round-hash-item">
+                        <span>${result.colorSortStr}</span>
+                    </div>
+                    <div id="colorSortDiv">`
+                        + currentSort +
+                    `</div>
+                </div>
+                  <div class="info-item2">
+                    <label>${getTranslationsText('str_sort3')}</label>
+                    <div class="round-hash-item">
+                        <span>${result.colorIndex + 1}</span>
+                    </div>
+                    <div class="result-color">
+                        <label>${getTranslationsText('str_sort4')}</label>
+                        <div style="width: 10px; height: 10px; background-color: ` + colorType + `;"></div>
+                    </div>
+                </div>
+                <div class="info-item2">
+                    <label>${getTranslationsText('str_sort5')}</label>
+                    <div class="round-hash-item">
+                        <span>${result.boxIndex + 1}</span>
+                    </div>
+                    <div class="result-color">
+                        <label>${getTranslationsText('str_sort6')}</label>
+                        <div style="width: 10px; height: 10px; background-color: ` + boxType + `;"></div>
+                    </div>
+                </div>
+            `;
+
+        document.getElementById("resultRound").innerHTML = resultHtml;
+    }
+
+    //Clear Output Display (Does not clear the capture array; resets upon each run)
+    function clearOutputDisplay() {
+        outputContentDiv.innerHTML = '';
+        data.logs = "";
+    }
+
+    //Add an Output (Supports Multiple Types)
+    function addOutput(message, type = 'log') {
+        const line = document.createElement('div');
+        line.style.marginBottom = '4px';
+        line.style.borderBottom = '1px solid #2a2c3a';
+        line.style.paddingBottom = '4px';
+
+        let prefix = '';
+        if (type === 'error') prefix = '❌ ';
+        else if (type === 'warn') prefix = '⚠️ ';
+        else if (type === 'info') prefix = 'ℹ️ ';
+
+        const prefixSpan = document.createElement('span');
+        if (type === 'error') prefixSpan.style.color = '#ff79c6';
+        else if (type === 'warn') prefixSpan.style.color = '#f1fa8c';
+        else prefixSpan.style.color = '#8be9fd';
+
+        prefixSpan.textContent = prefix;
+
+        const messageSpan = document.createElement('span');
+        messageSpan.style.color = '#f8f8f2';
+        // Convert objects, arrays, etc., into human-readable strings.
+        let displayMsg;
+        try {
+            if (typeof message === 'object') {
+                displayMsg = JSON.stringify(message, null, 2);
+            } else {
+                displayMsg = String(message);
+            }
+        } catch(e) {
+            displayMsg = String(message);
+        }
+        data.logs += (displayMsg + "\n");
+        messageSpan.textContent = displayMsg;
+
+        line.appendChild(prefixSpan);
+        line.appendChild(messageSpan);
+        outputContentDiv.appendChild(line);
+        outputContentDiv.parentElement.parentElement.scrollTop = outputContentDiv.parentElement.parentElement.scrollHeight;
+    }
+
+    // Clear Output (Clears display only; does not clear console history)
+    function clearOutput() {
+        outputContentDiv.innerHTML = '';
+        addOutput('🧹 Output cleared. Click "Run Code" to execute again.', 'info');
+        data.logs = "";
+    }
+
+    const anonymous_fun = (function() {
+        // Save the original console methods.
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn,
+            info: console.info
+        };
+
+        // The core function for running the code
+        // The Core Function for Asynchronous Code Execution
+        async function runCodeAsync(code) {
+            // 1. Reset capture log array
+            capturedLogs = [];
+
+            // 2. Temporarily Replace Console Methods
+            console.log = (...args) => {
+                capturedLogs.push({ type: 'log', args });
+                originalConsole.log(...args);
+            };
+            console.error = (...args) => {
+                capturedLogs.push({ type: 'error', args });
+                originalConsole.error(...args);
+            };
+            console.warn = (...args) => {
+                capturedLogs.push({ type: 'warn', args });
+                originalConsole.warn(...args);
+            };
+            console.info = (...args) => {
+                capturedLogs.push({ type: 'info', args });
+                originalConsole.info(...args);
+            };
+
+            // 3. Clear Output Display Area (UI)
+            clearOutputDisplay();
+
+            let executionError = null;
+            let result = undefined;
+            try {
+                //Wrap and execute as an async function.
+                const asyncFunction = new Function(`
+                    return (async function() {
+                        ${code}
+                    })();
+                `);
+                result = await asyncFunction();
+                //If there is a return value and it is not `undefined`, print it to the console as well.
+                if (result !== undefined) {
+                    capturedLogs.push({ type: 'log', args: ['Result =>', result] });
+                }
+                isCodePass = true;
+            } catch (err) {
+                isCodePass = false;
+                executionError = err;
+                capturedLogs.push({ type: 'error', args: [err.message || err] });
+            } finally {
+                // 6. Restore Original Console
+                console.log = originalConsole.log;
+                console.error = originalConsole.error;
+                console.warn = originalConsole.warn;
+                console.info = originalConsole.info;
+            }
+
+            // 7. Render all captured logs to the output area.
+            for (const log of capturedLogs) {
+                //Merge parameters into a single string (simple handling)
+                const message = log.args.map(arg => {
+                    if (typeof arg === 'object') {
+                        try {
+                            return JSON.stringify(arg);
+                        } catch(e) {
+                            return String(arg);
+                        }
+                    }
+                    return String(arg);
+                }).join(' ');
+                addOutput(message, log.type);
+            }
+
+            // 8.If an error occurs during execution, provide an additional prompt.
+            if (executionError) {
+                addOutput(`Execution Exception: ${executionError.message}`, 'error');
+            }
+            return result;
+        }
+
+        // Return the functions that need to be exposed. Since the result of `new Function` is required to render the interface,
+        // the function responsible for executing the code must be exposed to the top level for use.
+        return {
+            run: runCodeAsync
+        };
+    })();
+
+    // Quickly detect and display browser information.
+    function showCryptoStatus() {
+        const status = {
+            hasCrypto: !!window.crypto,
+            hasSubtle: !!(window.crypto && window.crypto.subtle),
+            hasDigest: !!(window.crypto && window.crypto.subtle && crypto.subtle.digest),
+            isSecureContext: window.isSecureContext || false,
+            userAgent: navigator.userAgent
+        };
+
+        console.log('Crypto status:', status);
+
+        if (!status.hasCrypto) {
+            console.log('❌ Not Support Crypto API');
+        } else if (!status.hasSubtle) {
+            console.log('⚠️ Supports basic crypto, but does not support Web Crypto API');
+            console.log('   Please upgrade your browser.: Chrome 37+, Firefox 34+, Safari 11+');
+        } else if (!status.isSecureContext) {
+            console.log('⚠️ Web Crypto API need HTTPS or localhost');
+            console.log('   Current Environment:', location.protocol);
+        } else {
+            console.log('✅ Support Web Crypto API');
+        }
+
+        return status;
+    }
+</script>
+</body>
+</html>
